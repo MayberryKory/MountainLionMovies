@@ -1,0 +1,71 @@
+<!-- register.html -->
+
+{% extends "filmproject/base_template.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div style="width: 70%;">
+        <h1 style="color: #cfb87c;" class="mb-4 text-center">Create an Account</h1>
+
+        <!-- Non-field-specific error handling block -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" style="background-color: #ff4d4d; color: white; border: 2px solid #cc0000; padding: 10px; box-shadow: 0 0 10px rgba(204, 0, 0, 0.3); font-size: medium; margin-bottom: 15px;">
+                <ul class="mb-0" style="list-style-type: none; padding-left: 0;">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- Field-specific error handling block -->
+        {% for field in form %}
+            {% if field.errors %}
+                <div class="alert alert-danger" style="background-color: #ff4d4d; color: white; border: 2px solid #cc0000; padding: 10px; box-shadow: 0 0 10px rgba(204, 0, 0, 0.3); font-size: medium; margin-bottom: 15px;">
+                    <ul class="mb-0" style="list-style-type: none; padding-left: 0;">
+                        {% for error in field.errors %}
+                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <form method="post" enctype="multipart/form-data" class="w-100 p-4" style="border-radius: 10px;">
+            {% csrf_token %}
+
+            <!-- Username field -->
+            <div class="form-group mb-3">
+                <input type="text" name="username" class="form-control form-control-lg" id="username" placeholder="Enter your username" value="{{ form.username.value|default_if_none:'' }}">
+            </div>
+            
+            <!-- Email field -->
+            <div class="form-group mb-3">
+                <input type="email" name="email" class="form-control form-control-lg" id="email" placeholder="Enter your email" value="{{ form.email.value|default_if_none:'' }}">
+            </div>
+
+            <!-- Password field -->
+            <div class="form-group mb-3">
+                <input type="password" name="password1" class="form-control form-control-lg" id="password1" placeholder="Enter a password" value="{{ form.password1.value|default_if_none:'' }}">
+            </div>
+
+            <!-- Confirm Password field -->
+            <div class="form-group mb-3" id="password2-container" {% if form.password1.value %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+                <input type="password" name="password2" class="form-control form-control-lg" id="password2" placeholder="Confirm password" value="{{ form.password2.value|default_if_none:'' }}">
+            </div>
+
+
+
+            <!-- Submit button -->
+            <button type="submit" style="background-color: #cfb87c; border: none;" class="btn btn-primary btn-lg w-100 mt-3">Continue</button>
+        </form>
+
+        <p class="mt-4 text-center">Already have an account? <a style="color: #ffb700;" href="{% url 'login' %}">Sign In</a></p>
+    </div>
+</div>
+
+<!-- Include the external JavaScript file -->
+<script src="{% static 'scripts/passwordHidden.js' %}"></script>
+
+{% endblock %}

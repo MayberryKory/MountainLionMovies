@@ -1,0 +1,120 @@
+{% extends "filmproject/base_template.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<h1 style="margin-bottom: 40px;" >Profiles</h1>
+<div class="row">
+    <!-- Collapsible Friend Requests Sidebar -->
+    <div class="col-md-4 " id="friendRequestsColumn">
+        <h2 style="text-align: center;">Manage Friend Requests</h2>
+
+        <!-- Pending Friend Requests -->
+        {% if received_friend_requests %}
+            <h3>Pending Friend Requests</h3>
+            <div class="container">
+                <div class="row">
+                    {% for request in received_friend_requests %}
+                    <div class="col-12 viewer-container" style="margin-bottom: 15px;">
+                        <div class="viewer-card d-flex align-items-center justify-content-between" style="background-color: #333; padding: 10px; border-radius: 8px;">
+                            <div class="d-flex align-items-center">
+                                <div class="profile-picture-container" style="margin-right: 10px;">
+                                    {% if request.sender.profile_picture %}
+                                        <img src="{{ request.sender.profile_picture.url }}" alt="Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% else %}
+                                        <img src="{% static 'images/default_pfp.jpg' %}" alt="Default Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% endif %}
+                                </div>
+                                <h5 class="viewer-name mb-0" style="color: white;">{{ request.sender.name }}</h5>
+                            </div>
+                            <div>
+                                <a href="{% url 'accept_friend_request' request.id %}" class="btn btn-success btn-sm me-1">Accept</a>
+                                <a href="{% url 'reject_friend_request' request.id %}" class="btn btn-danger btn-sm">Reject</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p>No pending friend requests.</p>
+        {% endif %}
+
+        <!-- Sent Friend Requests -->
+        {% if sent_friend_requests %}
+            <h3>Sent Friend Requests</h3>
+            <div class="container">
+                <div class="row">
+                    {% for request in sent_friend_requests %}
+                    <div class="col-12 viewer-container" style="margin-bottom: 15px;">
+                        <div class="viewer-card d-flex align-items-center" style="background-color: #A2A4A3; padding: 10px; border-radius: 8px;">
+                            <div class="profile-picture-container" style="margin-right: 10px;">
+                                {% if request.receiver.profile_picture %}
+                                    <img src="{{ request.receiver.profile_picture.url }}" alt="Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <img src="{% static 'images/default_pfp.jpg' %}" alt="Default Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                            <h5 class="viewer-name mb-0" style="color: black;">{{ request.receiver.name }} - Status: {{ request.status }}</h5>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p>No sent friend requests.</p>
+        {% endif %}
+    </div>
+
+    <!-- Viewer List Column with Toggle Button for Friend Requests -->
+    <div class="col-md-8">
+        <h2 style="text-align: center;">Become Friends with your "Movie Twins"</h2>
+        
+        <div class="container">
+            {% if viewer_list %}
+            <div class="row">
+                {% for viewer in viewer_list %}
+                <div class="col-md-4 viewer-container" style="margin-bottom: 15px;">
+                    <div class="viewer-card d-flex align-items-center justify-content-between" style="background-color: #cfb87c; padding: 10px; border-radius: 8px;">
+                        <div class="d-flex align-items-center">
+                            <div class="profile-picture-container" style="margin-right: 10px;">
+                                {% if viewer.profile_picture %}
+                                    <img src="{{ viewer.profile_picture.url }}" alt="Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <img src="{% static 'images/default_pfp.jpg' %}" alt="Default Profile Picture" class="profile-picture img-fluid rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                            <h5 class="viewer-name mb-0" style="color: black;">{{ viewer.name }}
+                        </div>
+
+                        <!-- Display Cosine Similarity Score -->
+                        <p style="color: red;">
+                            Similar: {{ similarity_scores|get_similarity:viewer.id }}
+                        </p>
+
+                        <!-- Add Friend Button -->
+                        {% if viewer != request.user.viewer %}
+                            {% if friendship_status|default_if_none:viewer.id.is_friend %}
+                                <!-- No button if already friends -->
+                            {% elif friendship_status|default_if_none:viewer.id.friend_request_sent %}
+                                <button class="btn btn-secondary btn-sm" disabled>Friend Request Pending</button>
+                            {% elif friendship_status|default_if_none:viewer.id.friend_request_received %}
+                                <a href="{% url 'accept_friend_request' viewer.id %}" class="btn btn-success btn-sm">Accept Friend Request</a>
+                                <a href="{% url 'reject_friend_request' viewer.id %}" class="btn btn-danger btn-sm">Reject Friend Request</a>
+                            {% else %}
+                                <a href="{% url 'send_friend_request' viewer.id %}" style="background-color: transparent; border:none;">
+                                    <img src="{% static 'images/addFriendB.png' %}" alt="Add Friend" style="width: 30px; height: auto;" >
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>No viewers registered.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
