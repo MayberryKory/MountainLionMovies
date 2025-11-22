@@ -71,7 +71,8 @@ class FilmDetailView(generic.DetailView):
 
 class FilmListView(ListView):
     model = Film
-    template_name = "film_list.html"
+    template_name = "filmproject/film_list.html"
+    card_template_name = "filmproject/partials/film_card.html"
     context_object_name = "film_list"
     paginate_by = 20
 
@@ -84,7 +85,7 @@ class FilmListView(ListView):
 
         film_id = request.POST.get("film_id")
         action = request.POST.get("action")
-        page_number = request.POST.get("page", 1)
+        page_number = int(request.POST.get("page", 1))
         film = Film.objects.get(id=film_id)
         viewer = request.user.viewer
 
@@ -109,23 +110,37 @@ class FilmListView(ListView):
                 viewer=viewer, film=film
             ).update(watchlist=False)
 
+        if request.headers.get("Hx-Request"):
+            context = {
+                "film": film,
+                "page_number": page_number,
+                **self._user_film_state(request.user),
+            }
+            return render(request, self.card_template_name, context)
+
         return redirect(f"{reverse_lazy('film_list')}?page={page_number}")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        if self.request.user.is_authenticated:
-            viewer = self.request.user.viewer
-            context["seen_films"] = Film.objects.filter(
-                lt_viewer_seen__viewer=viewer, lt_viewer_seen__seen_film=True
-            )
-            context["watchlist_films"] = Film.objects.filter(
-                lt_viewer_watchlist__viewer=viewer,
-                lt_viewer_watchlist__watchlist=True,
-            )
-        else:
-            context["seen_films"] = []
-            context["watchlist_films"] = []
+        context.update(self._user_film_state(self.request.user))
         return context
+
+    def _user_film_state(self, user):
+        if user.is_authenticated:
+            viewer = user.viewer
+            return {
+                "seen_films": Film.objects.filter(
+                    lt_viewer_seen__viewer=viewer, lt_viewer_seen__seen_film=True
+                ),
+                "watchlist_films": Film.objects.filter(
+                    lt_viewer_watchlist__viewer=viewer,
+                    lt_viewer_watchlist__watchlist=True,
+                ),
+            }
+        return {
+            "seen_films": Film.objects.none(),
+            "watchlist_films": Film.objects.none(),
+        }
 
 
 @login_required

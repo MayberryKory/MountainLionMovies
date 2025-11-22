@@ -1,0 +1,79 @@
+{% load custom_filters %}
+<div class="col film-item" id="film-card-{{ film.id }}">
+  <a
+    hx-get="{{ film.get_absolute_url }}"
+    hx-push-url="true"
+    hx-target="#page-content"
+    hx-select="#page-content"
+    hx-swap="innerHTML transition:true"
+    class="text-decoration-none"
+  >
+    <img src="https://image.tmdb.org/t/p/w500{{ film.poster_path }}" alt="{{ film.title }} Poster" class="film-poster img-fluid rounded shadow-sm">
+  </a>
+  <h5 class="film-title mt-2">{{ film.title }}</h5>
+  <p class="mlm-rating"><strong>Mountain Lion Score:</strong> {{ film.mlm_rating|as_percentage:1 }}</p>
+
+  {% if user.is_authenticated %}
+    {% if film in seen_films %}
+      <form
+        method="POST"
+        action="{% url 'film_list' %}"
+        hx-post="{% url 'film_list' %}?page={{ page_number|default:1 }}"
+        hx-target="#film-card-{{ film.id }}"
+        hx-swap="outerHTML"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="film_id" value="{{ film.id }}">
+        <input type="hidden" name="action" value="remove_from_seen">
+        <input type="hidden" name="page" value="{{ page_number|default:1 }}">
+        <button type="submit" class="btn btn-danger btn-sm add-to-seen selected w-100">Remove from Seen</button>
+      </form>
+    {% else %}
+      <form
+        method="POST"
+        action="{% url 'film_list' %}"
+        hx-post="{% url 'film_list' %}?page={{ page_number|default:1 }}"
+        hx-target="#film-card-{{ film.id }}"
+        hx-swap="outerHTML"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="film_id" value="{{ film.id }}">
+        <input type="hidden" name="action" value="mark_as_seen">
+        <input type="hidden" name="page" value="{{ page_number|default:1 }}">
+        <button type="submit" class="btn btn-success btn-sm add-to-seen w-100">Mark as Seen</button>
+      </form>
+    {% endif %}
+
+    {% if film in watchlist_films %}
+      <form
+        method="POST"
+        action="{% url 'film_list' %}"
+        hx-post="{% url 'film_list' %}?page={{ page_number|default:1 }}"
+        hx-target="#film-card-{{ film.id }}"
+        hx-swap="outerHTML"
+        class="mt-2"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="film_id" value="{{ film.id }}">
+        <input type="hidden" name="action" value="remove_from_watchlist">
+        <input type="hidden" name="page" value="{{ page_number|default:1 }}">
+        <button type="submit" class="btn btn-danger btn-sm add-to-watchlist selected w-100">Remove from Watchlist</button>
+      </form>
+    {% else %}
+      <form
+        method="POST"
+        action="{% url 'film_list' %}"
+        hx-post="{% url 'film_list' %}?page={{ page_number|default:1 }}"
+        hx-target="#film-card-{{ film.id }}"
+        hx-swap="outerHTML"
+        class="mt-2"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="film_id" value="{{ film.id }}">
+        <input type="hidden" name="action" value="add_to_watchlist">
+        <input type="hidden" name="page" value="{{ page_number|default:1 }}">
+        <button type="submit" class="btn btn-secondary btn-sm add-to-watchlist w-100">Add to Watchlist</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
